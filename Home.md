@@ -86,96 +86,12 @@ CREATE TABLE `user` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 2:了解该项目主要是如何熟悉一个新框架的工作原理，如果快速开发，怎样搭建一个项目。
-1）：框架的layout（网上查找，主要有两种方式，比较方便是通过写layout类），如下：
-<?php
-if (!defined('BASEPATH'))
-    exit('No direct script access allowed');
-class Layout {
-    public $layout;
-    function __construct($params = array('main')) {
-        //本来是想在controller中加载这个类的时候顺便给构造函数传参设置要加载的布局文件，
-        //结果看文档好像$this -> load -> library('**','**')的第二个参数必须得是数组才能给构造函数传参，
-        //也许可以传字符串吧，有时间我再试试
-        $this->layout = 'layouts' . DIRECTORY_SEPARATOR . $params[0];
-    }
-    function view($view, $data = null, $flag = false) {
-        $ci = &get_instance();
-        $data['content'] = $ci->load->view($view, $data, true); 
-        //这里的第三个参数true代表不输出，如果是false就会输出，默认是false，
-        //和thinkphp里的display和assign类似，这里用第三个参数来控制
-        if ($flag) {
-            $view = $ci->load->view($this->layout, $data, true);
-            return $view;
-        } else {
-            $ci->load->view($this->layout, $data, false);
-        }
-    }
-}
-?>
-在Controller中定义公共类My_Controller继承CI_Controller，在构造函数中直接加载
-if (!defined('BASEPATH'))
-    exit('No direct script access allowed');
-class MY_Controller extends CI_Controller {
-    protected $_data = [];
-    function __construct() {
-        parent::__construct();
-        $this->load->model('user');
-        $this->load->helper('url');
-        $this->load->library('Layout', array('main'));
-        if (!$this->user->is_logged_in()) {
-            redirect('Login');
-        }
-    }
-2）：在ci如何加载css,js，image等等公共文件，在对应的模块中helper中可以扩展url，我的扩展如下（我是使用bootstrap进行搭建后台）：
-<?php
+1）：框架的layout（网上查找，主要有两种方式，比较方便是通过写layout类），如下：admin/libraries/Layout.php
 
-defined('BASEPATH') OR exit('No direct script access allowed');
+在Controller中定义公共类My_Controller继承CI_Controller，在构造函数中直接加载,如下：admin/controllers/MY_Controller.php
 
-/**
- * CodeIgniter URL Helpers
- *
- * @package		CodeIgniter
- * @subpackage	Helpers
- * @category	Helpers
- * @author		EllisLab Dev Team
- * @link		http://codeigniter.com/user_guide/helpers/url_helper.html
- */
-// ------------------------------------------------------------------------
-// ------------------------------------------------------------------------
-if (!function_exists('base_url')) {
-    function base_url($uri = '', $protocol = NULL) {
-        return get_instance()->config->base_url($uri, $protocol);
-    }
-}
-if (!function_exists('css_url')) {
-    function css_url($uri = '') {
-        $CI = & get_instance();
-        $css_string = "<link rel='stylesheet' type='text/css' href='" . $CI->config->base_url("/../public/admin/css" . $uri) . "' media='all'>";
-        return $css_string;
-    }
-}
+2）：在ci如何加载css,js，image等等公共文件，在对应的模块中helper中可以扩展url，我的扩展如下（我是使用bootstrap进行搭建后台）：admin/helpers/MY_url_helper.php
 
-if (!function_exists('javascript_url')) {
-    function javascript_url($uri = '') {
-        $CI = & get_instance();
-        $javascript_string = "<script type='text/javascript' src='" . base_url("/../public/admin/javascript" . $uri) . "'></script>";
-        return $javascript_string;
-    }
-}
-
-if (!function_exists('bootstrap_url')) {
-    function bootstrap_url($uri = '',$type = 'css') {
-        $CI = & get_instance();
-        if($type == 'css'){
-            $return_string = "<link rel='stylesheet' type='text/css' href='" . $CI->config->base_url("/../public/admin/bootstrap" . $uri) . "' media='all'>";
-        }elseif($type == 'javascript'){
-            $return_string = "<script type='text/javascript' src='" . base_url("/../public/admin/bootstrap" . $uri) . "'></script>";
-        }else{
-            $return_string = "<link rel='stylesheet' type='text/css' href='" . $CI->config->base_url("/../public/admin/bootstrap" . $uri) . "' media='all'>";
-        }
-        return $return_string;
-    }
-}
 3）：在layout定义layout视图文件，具体看code
 注意：加载url中助手类中自定义方法，需要$this->load->helper('url');例如
 <?php echo css_url('/jquery-ui.min.css');?>
